@@ -13,7 +13,7 @@
 # No OCP in the environment, not even the cadquery-ocp-novtk shim: importing OCP patches nanocct's classes in place,
 # which changes nanocct for every caller in the process (build123d imports ocpsvg and ocp_gordon). build123d's
 # dependencies that import OCP are therefore installed as ports (PORTS) or in their dual-binding versions
-# (DUAL, DUAL_PYPI), and `make env` fails if OCP is importable afterwards.
+# (DUAL), and `make env` fails if OCP is importable afterwards.
 #
 # nanocct comes from PyPI (its latest release), unless wheels/ holds a wheel: to test another build, copy its wheel into
 # wheels/, and the highest nanocct version there that this Python accepts is installed instead (scripts/wheels.py); a
@@ -43,15 +43,11 @@ PORT_INSTALL := $(foreach n,$(PORT_NAMES),"sources/ports/$(n)")
 # macOS), else Perl's shasum (older macOS). Both read "<sha256>  <file>" lines with -c.
 SHA256SUM := $(if $(shell command -v sha256sum 2>/dev/null),sha256sum,shasum -a 256)
 
-# The packages that run on OCP or nanocct, whichever is installed. bd_materials does so since its release 0.2.5, which
-# comes from PyPI (DUAL_PYPI). The viewer's core (ocp_tessellate, ocp_viewer_core with its [cli] extra: ocp_vscode then
-# needs nothing else) is not released yet, so it is installed from local checkouts in DUAL_DIR, rebuilt on every
-# `make env` (--reinstall-package), so an edit there is picked up.
-DUAL_DIR ?= $(HOME)/Development/CAD
-DUAL := ocp-tessellate ocp-viewer-core
-DUAL_INSTALL := "$(DUAL_DIR)/ocp-tessellate" "$(DUAL_DIR)/ocp-viewer-core[cli]" \
-    $(foreach d,$(DUAL),--reinstall-package $(d))
-DUAL_PYPI := "bd_materials>=0.2.5"
+# The packages that run on OCP or nanocct, whichever is installed, all from PyPI: bd_materials since its release 0.2.5,
+# the viewer's core since ocp_viewer_core 1.2.0 (which requires ocp_tessellate 3.7.x; its [cli] extra: ocp_vscode then
+# needs nothing else). The viewer core's bounds are those of ocp_vscode 4.3.0, so an ocp_vscode from PyPI installs
+# next to it without replacing it.
+DUAL := "bd_materials>=0.2.5" "ocp-viewer-core[cli]>=1.2.0,<1.3.0"
 
 ifeq ($(OS),Windows_NT)
 VENV_PY := $(CURDIR)/.venv/Scripts/python.exe
@@ -104,14 +100,11 @@ sources/ports/.patched: $(PORT_NAMES:%=patches/%.patch)
 # Recreated (--clear), so nothing of an earlier install survives. packaging first: scripts/wheels.py reads the wheel
 # tags this interpreter accepts (its stdout is only the wheel path, or "nanocct" for PyPI).
 env: sources/build123d/.patched sources/ports/.patched
-	for d in $(DUAL); do \
-	    if [ ! -f "$(DUAL_DIR)/$$d/pyproject.toml" ]; then echo "env: no checkout of $$d in $(DUAL_DIR) (DUAL_DIR=...)" >&2; exit 1; fi; \
-	done
 	uv venv --quiet --clear --python $(PYTHON) .venv
 	uv pip install --quiet --python $(VENV_PY) packaging
 	nanocct=$$($(VENV_PY) scripts/wheels.py); \
 	if [ "$$nanocct" = "nanocct" ]; then echo "env: nanocct from PyPI"; else echo "env: $$(basename "$$nanocct")"; fi; \
-	uv pip install --python $(VENV_PY) "$$nanocct" $(PORT_INSTALL) $(DUAL_INSTALL) $(DUAL_PYPI) \
+	uv pip install --python $(VENV_PY) "$$nanocct" $(PORT_INSTALL) $(DUAL) \
 	    -e "sources/build123d[development]" vtk pytest
 	$(VENV_PY) -c "import nanocct.all"
 	$(VENV_PY) -c 'import importlib.util, sys; sys.exit("OCP is importable in .venv" if importlib.util.find_spec("OCP") is not None else 0)'

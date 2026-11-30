@@ -29,10 +29,10 @@ Requirements
 ```bash
 make env
 source .venv/bin/activate
-uv pip install ~/Development/CAD/vscode-ocp-cad-viewer      # optional: the viewer
+uv pip install "ocp_vscode>=4.3.0"      # optional: the viewer
 ```
 
-On Windows (Git Bash): `source .venv/Scripts/activate`. The environment holds nanocct, the patched build123d (installed editable from `sources/`), the dual-binding ports of build123d's dependencies and the dual-binding versions of bd_materials and the viewer's core, so `from build123d import *` runs on nanocct, and `ocp_vscode` shows its objects (it imports no `OCP` itself and finds its core, `ocp_viewer_core` with the `cli` extra, already installed). Until a release of `ocp_vscode` accepts the dual-binding viewer core, it is installed from its local checkout: `ocp_vscode` 4.1.0 from PyPI asks for `ocp-viewer-core<1.1.0`, and uv would replace the dual-binding viewer core and `ocp_tessellate` by their OCP-only releases. `make env` recreates `.venv` from scratch, so run it again after copying a new wheel into `wheels/` (and re-activate).
+On Windows (Git Bash): `source .venv/Scripts/activate`. The environment holds nanocct, the patched build123d (installed editable from `sources/`), the dual-binding ports of build123d's dependencies and the dual-binding versions of bd_materials and the viewer's core, so `from build123d import *` runs on nanocct, and `ocp_vscode` shows its objects (it imports no `OCP` itself and finds its core, `ocp_viewer_core` with the `cli` extra, already installed). `ocp_vscode` 4.3.0 is the first release that accepts this viewer core (`ocp-viewer-core[cli]>=1.2.0,<1.3.0`; 4.2.0 asks for `<1.2.0`), so an older one would downgrade it. `make env` recreates `.venv` from scratch, so run it again after copying a new wheel into `wheels/` (and re-activate).
 
 ### 2) Run the third-party test suites
 
@@ -59,10 +59,10 @@ There is no `OCP` in the environment, not even the `cadquery-ocp-novtk` compatib
 - `ocpsvg` 0.7.0 (`patches/ocpsvg-0.7.0.patch`)
 - `ocp_gordon` 0.3.1 (`patches/ocp_gordon-0.3.1.patch`)
 
-bd_materials and the viewer's core run on `OCP` or nanocct (nanocct wherever it is installed). bd_materials does so since its release 0.2.5, which is installed from PyPI. The viewer's core is not released in its dual-binding version yet, so it is installed unchanged from local checkouts in `DUAL_DIR` (default `~/Development/CAD`, `make DUAL_DIR=... env` for another one) and rebuilt on every `make env`:
+bd_materials and the viewer's core run on `OCP` or nanocct (nanocct wherever it is installed), and are installed from PyPI:
 
-- `ocp-tessellate`
-- `ocp-viewer-core`, with its `cli` extra
+- `bd_materials>=0.2.5`
+- `ocp-viewer-core[cli]>=1.2.0,<1.3.0`, the bounds of `ocp_vscode` 4.3.0; it brings `ocp-tessellate` 3.7.x
 
 `make env` fails if `OCP` is importable afterwards. The environment also holds `vtk` from PyPI, for build123d's two VTK test modules (`test_jupyter.py`, `test_vtk_poly_data.py`), which skip themselves without it. 
 
