@@ -48,7 +48,7 @@ make build123d-tests
 make occt-tests
 ```
 
-All suites run serially; build123d's benchmarks run too.
+The OCCT tests run in one pytest. build123d's tests run through `scripts/build123d_tests.py`, the same on every platform (nanocct's WebAssembly build calls it too): three groups at the same time -- `tests/test_docs_examples.py`, `tests/test_example_modes.py` and all other tests -- each a pytest of its own, then `tests/test_benchmarks.py` alone, so its timings are not taken under that load. `make build123d-tests BUILD123D_MODE=dev` runs only the group of all other tests, without the benchmarks. The bicycle tire tutorial (`test_tutorials_bicycle_tire` and its `_shots`) never runs: it alone took about 36 minutes on WebAssembly, longer than the rest of the suite, and build123d's own tests run it.
 
 ## The environment
 

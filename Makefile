@@ -1,6 +1,6 @@
 # Third-party test suites run against a nanocct wheel: build123d and OCCT's GTests translated to Python.
 #
-#   make build123d-tests   build123d at BUILD123D_COMMIT + patches/build123d-nanocct.patch
+#   make build123d-tests   build123d at BUILD123D_COMMIT + patches/build123d-nanocct.patch (BUILD123D_MODE=dev: fast)
 #   make occt-tests        tests/ (OCCT's GTests in Python, one directory per toolkit)
 #   make tests             all three, one after the other
 #   make env               only (re)install the environment .venv
@@ -30,6 +30,15 @@ BUILD123D_REPO   := https://github.com/gumyr/build123d.git
 # patches/build123d-nanocct.patch writes this commit's version, marked +nanocct, into src/build123d/_version.py
 # (0.13.1.dev481+nanocct): a new commit needs it updated there
 BUILD123D_COMMIT := 0a3c9748ad6f58bbf2bcb859015bf59072f56b1c
+
+# Which of build123d's tests run (scripts/build123d_tests.py): release, the default, all but the bicycle tire tutorial,
+# in parallel groups and the benchmarks after them; dev only the group of all other tests. nanocct's CI chooses it
+# when a run is started and caches a wheel for a release only from a release run; its WebAssembly runner calls the
+# same script.
+BUILD123D_MODE ?= release
+ifeq (,$(filter release dev,$(BUILD123D_MODE)))
+$(error BUILD123D_MODE must be release or dev, not '$(BUILD123D_MODE)')
+endif
 
 # Ports of build123d's dependencies that import OCP, patched to run on OCP or nanocct (nanocct wherever it is
 # installed): name-version|sha256|url of the PyPI sdist (PyPI's own digest,
@@ -110,9 +119,9 @@ env: sources/build123d/.patched sources/ports/.patched
 	$(VENV_PY) -c 'import importlib.util, sys; sys.exit("OCP is importable in .venv" if importlib.util.find_spec("OCP") is not None else 0)'
 
 # -c: the upstream config file explicitly, or pytest walks up to this directory's pytest.ini (measured).
-# Serial, benchmarks included.
+# In parallel groups, the benchmarks after them (scripts/build123d_tests.py).
 build123d-tests: 
-	cd sources/build123d && $(VENV_PY) -m pytest -c pyproject.toml
+	$(VENV_PY) scripts/build123d_tests.py --python $(VENV_PY) --mode $(BUILD123D_MODE)
 
 
 
