@@ -1,3 +1,5 @@
+_=== NOTE: This repo has been transferred to https://github.com/build123d/nanocct-tests on Dec 11th, 2026 ===_
+
 - - -
 
 # Test harness — not affiliated with the projects it tests
