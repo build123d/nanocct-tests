@@ -2,11 +2,11 @@
 
 # Test harness — not affiliated with the projects it tests
 
-- This repository exists only to test [nanocct](https://github.com/bernhard-42/nanocct) against third-party libraries.
+- This repository exists only to test [nanocct](https://github.com/build123d/nanocct) against third-party libraries.
 - The patches to build123d, ocpsvg and ocp_gordon and the Python translations of Open CASCADE Technology's GTests are unofficial work of the nanocct project. They are not affiliated with, reviewed, endorsed or supported by the authors of those projects.
 - Project names are used only to identify the software under test.
 - **DO NOT USE THE PATCHES OR THE PATCHED PACKAGES FOR ANYTHING BUT THESE TESTS.**
-- **DO NOT REPORT PROBLEMS FOUND HERE TO THE UPSTREAM PROJECTS:** A failure here is a nanocct issue, hence report it to [nanocct issues](https://github.com/bernhard-42/nanocct/issues).
+- **DO NOT REPORT PROBLEMS FOUND HERE TO THE UPSTREAM PROJECTS:** A failure here is a nanocct issue, hence report it to [nanocct issues](https://github.com/build123d/nanocct/issues).
 
 - - -
 
