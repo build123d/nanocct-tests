@@ -1,6 +1,6 @@
 # wheels copied in to test another build (see Makefile)
 /wheels/
-# patched upstream checkouts
+# upstream checkouts
 /sources/
 # test environments
 /.venv/
