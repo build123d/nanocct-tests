@@ -247,7 +247,7 @@ def test_BRepTools_GTrsfModificationTest_Curve2dAndVertexParameterPreserveParame
     source_curve, source_first, source_last = BRep_Tool.CurveOnSurface_s(edge, face)
     assert source_curve is not None
     modification = BRepTools_GTrsfModification(_gtrsf(2.0, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 1.0))
-    ok, result_curve, tolerance = modification.NewCurve2d(edge, face, TopoDS_Edge(), TopoDS_Face())
+    ok, result_curve, tolerance = modification.NewCurve2d(edge, face, TopoDS_Edge(), TopoDS_Face(), None, 0.0)   # C, Tol in/out (R-INOUT)
     assert ok is True
     assert result_curve is not None
     assert result_curve.FirstParameter() == _eq(source_first)
